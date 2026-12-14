@@ -3,7 +3,8 @@ extends Node2D
 ## two black squares slides down from the top, leaving one lane free. As soon as a
 ## row has passed the ball, the next row appears at the top.
 ##
-## Controls: swipe left/right, or tap left/right of the ball. Arrow keys / A, D on desktop.
+## Controls: touch a lane and the ball jumps there on touch-down (sliding the finger into
+## another lane moves it again). Arrow keys / A, D on desktop.
 
 const LANES := 3
 const SQUARE_FILL := 0.84           # square side as a fraction of lane width
@@ -14,8 +15,6 @@ const START_CROSS_MS := 3000
 const CROSS_STEPS := [[1000, 100], [500, 25], [100, 10]]
 const MIN_CROSS_MS := 100
 const HIT_FORGIVENESS := 0.85       # collide when overlap is deeper than this * radius
-const SWIPE_MIN := 60.0
-const TAP_MAX := 30.0
 const SAVE_PATH := "user://save.cfg"
 const MENU_SCENE := "res://scenes/menu.tscn"
 
@@ -42,8 +41,7 @@ var _best := 0
 var _alive := true
 
 # Touch tracking
-var _touch_start := Vector2.ZERO
-var _touch_swiped := false
+var _touch_ignored := false  # touch began while dead (game-over screen)
 
 @onready var _score_label: Label = $HUD/Score
 @onready var _game_over: Control = $HUD/GameOver
@@ -159,26 +157,29 @@ func _die() -> void:
 
 
 func _move(dir: int) -> void:
+	_go_to_lane(_lane + dir)
+
+
+func _go_to_lane(lane: int) -> void:
 	if _alive:
-		_lane = clampi(_lane + dir, 0, LANES - 1)
+		_lane = clampi(lane, 0, LANES - 1)
 		_ball_x = _lane_center(_lane)  # instant: the ball teleports to the new lane
+
+
+func _lane_at(x: float) -> int:
+	return clampi(int(x / _lane_w), 0, LANES - 1)
 
 
 # --- Input -------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch:
-		if event.pressed:
-			_touch_start = event.position
-			# A touch that began on the game-over screen must not steer the next run.
-			_touch_swiped = not _alive
-		elif not _touch_swiped and event.position.distance_to(_touch_start) < TAP_MAX:
-			_move(-1 if event.position.x < _ball_x else 1)
-	elif event is InputEventScreenDrag and not _touch_swiped:
-		var d: Vector2 = event.position - _touch_start
-		if absf(d.x) > SWIPE_MIN and absf(d.x) > absf(d.y):
-			_touch_swiped = true
-			_move(signi(int(d.x)))
+	if event is InputEventScreenTouch and event.pressed:
+		# A touch that began on the game-over screen must not steer the next run.
+		_touch_ignored = not _alive
+		if not _touch_ignored:
+			_go_to_lane(_lane_at(event.position.x))
+	elif event is InputEventScreenDrag and not _touch_ignored:
+		_go_to_lane(_lane_at(event.position.x))
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_LEFT, KEY_A:

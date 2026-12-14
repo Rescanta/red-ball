@@ -7,7 +7,7 @@ Subway-Surfers-like endless runner on a white screen. A red ball rolls up the sc
 in one of 3 lanes. One row of 2 black squares (side ~= lane width, ball diameter == square side)
 slides down, leaving one lane free. When the row passes the ball, a new row spawns at
 the top immediately. Speed is score-based: a row crosses the screen in 3000 ms, then
--100 ms per point to 1000, -25 to 500, -10 to 100 ms (cap). No lane markings. Swipe/tap to change lanes (instant teleport, no glide). Best score saved to `user://save.cfg`.
+-100 ms per point to 1000, -25 to 500, -10 to 100 ms (cap). No lane markings. Touch a lane to move there on touch-down; dragging into another lane follows (instant teleport, no glide). Best score saved to `user://save.cfg`.
 
 ## Layout
 - `project.godot` – engine config (Mobile renderer, portrait 1080x1920, white clear color, touch input)
