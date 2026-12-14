@@ -4,8 +4,8 @@ extends Node2D
 ## row has passed the ball, the next row appears at the top; the passed row keeps
 ## sliding down until it leaves the screen. Hitting a square makes the ball explode.
 ##
-## Controls: each touch moves the ball one lane toward the side of the screen you touched
-## (left or right of the ball), instantly on touch-down. Arrow keys / A, D on desktop.
+## Controls: each touch moves the ball one lane toward the half of the screen you touched
+## (left half = left, right half = right), instantly on touch-down. Arrow keys / A, D on desktop.
 
 const LANES := 3
 const SQUARE_FILL := 0.84           # square side as a fraction of lane width
@@ -212,8 +212,10 @@ func _go_to_lane(lane: int) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and event.pressed:
-		# One lane per touch, toward the side of the ball that was touched.
-		_move(-1 if event.position.x < _ball_x else 1)
+		# One lane per touch: left half of the screen = left, right half = right.
+		# (Comparing with the ball's x instead made a touch slightly right of a ball in
+		# the left lane jump it to the middle.)
+		_move(-1 if event.position.x < _view.x * 0.5 else 1)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_LEFT, KEY_A:

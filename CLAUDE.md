@@ -8,7 +8,7 @@ in one of 3 lanes. One row of 2 black squares (side ~= lane width, ball diameter
 slides down, leaving one lane free. When the row passes the ball, a new row spawns at
 the top immediately; the passed row keeps sliding off the bottom. Hitting a square makes the ball
 explode into fragments, then the game-over panel shows. Speed is score-based: a row crosses the screen in 3000 ms, then
--100 ms per point to 1000, -25 to 500, -10 to 100 ms (cap). No lane markings. Each touch moves the ball one lane toward the touched side (left/right of the ball), instantly on touch-down. Best score saved to `user://save.cfg`.
+-100 ms per point to 1000, -25 to 500, -10 to 100 ms (cap). No lane markings. Each touch moves the ball one lane toward the touched screen half (left half = left, right half = right), instantly on touch-down. Best score saved to `user://save.cfg`.
 
 ## Layout
 - `project.godot` – engine config (Mobile renderer, portrait 1080x1920, white clear color, touch input)
