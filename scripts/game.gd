@@ -8,14 +8,14 @@ extends Node2D
 ## (left half = left, right half = right), instantly on touch-down. Arrow keys / A, D on desktop.
 
 const LANES := 3
-const SQUARE_FILL := 0.84           # square side as a fraction of lane width
+const SQUARE_FILL := 0.84  # square side as a fraction of lane width
 # Crossing time = how long a row takes to travel the whole screen (fully above the
 # top edge -> fully below the bottom edge). It shrinks with every point scored.
 const START_CROSS_MS := 3000
 # [faster-than-this threshold (ms), step per point (ms)], applied top to bottom.
 const CROSS_STEPS := [[1000, 100], [500, 25], [100, 10]]
 const MIN_CROSS_MS := 100
-const HIT_FORGIVENESS := 0.85       # collide when overlap is deeper than this * radius
+const HIT_FORGIVENESS := 0.85  # collide when overlap is deeper than this * radius
 const SAVE_PATH := "user://save.cfg"
 const MENU_SCENE := "res://scenes/menu.tscn"
 
@@ -24,8 +24,8 @@ const COLOR_BALL_SEAM := Color(0.6, 0.02, 0.02)
 const COLOR_SQUARE := Color.BLACK
 
 const EXPLOSION_PIECES := 36
-const EXPLOSION_TIME := 0.8        # seconds the fragments live
-const GAME_OVER_DELAY := 0.9       # seconds from crash to the game-over panel
+const EXPLOSION_TIME := 0.8  # seconds the fragments live
+const GAME_OVER_DELAY := 0.9  # seconds from crash to the game-over panel
 
 # Layout (recomputed when the screen size changes)
 var _view := Vector2.ZERO
@@ -38,16 +38,19 @@ var _ball_y := 0.0
 var _lane := 1
 var _ball_x := 0.0
 var _cross_ms := START_CROSS_MS
-var _roll := 0.0             # ball rotation, radians
+var _roll := 0.0  # ball rotation, radians
 # Obstacle rows: {"y": top edge, "lanes": Array[int], "passed": bool}. The last row is
 # the one still coming at the ball; passed rows slide off the bottom and are dropped.
 var _rows: Array[Dictionary] = []
 var _score := 0
 var _best := 0
 var _alive := true
-var _dead_time := 0.0         # seconds since the crash
+var _dead_time := 0.0  # seconds since the crash
 # Explosion fragments: {"p": Vector2, "v": Vector2, "r": float, "c": Color}
 var _pieces: Array[Dictionary] = []
+# Small text with speed / lane / FPS in the corner. Stored in save.cfg
+# ([settings] debug_overlay); the Settings screen will toggle it later.
+var _debug_overlay := false
 
 @onready var _score_label: Label = $HUD/Score
 @onready var _game_over: Control = $HUD/GameOver
@@ -55,6 +58,7 @@ var _pieces: Array[Dictionary] = []
 
 func _ready() -> void:
 	_best = _load_best()
+	_debug_overlay = _load_setting("debug_overlay", false)
 	$HUD/GameOver/VBox/Retry.pressed.connect(_restart)
 	$HUD/GameOver/VBox/Menu.pressed.connect(_to_menu)
 	get_viewport().size_changed.connect(_layout)
@@ -152,7 +156,8 @@ func _hits_obstacle() -> bool:
 			var rect := _square_rect(lane, row.y)
 			var nearest := Vector2(
 				clampf(center.x, rect.position.x, rect.end.x),
-				clampf(center.y, rect.position.y, rect.end.y))
+				clampf(center.y, rect.position.y, rect.end.y)
+			)
 			if center.distance_to(nearest) < limit:
 				return true
 	return false
@@ -180,12 +185,17 @@ func _explode() -> void:
 	for i in EXPLOSION_PIECES:
 		var dir := Vector2.from_angle(randf() * TAU)
 		var spd := _radius * randf_range(2.5, 9.0)
-		_pieces.append({
-			"p": c + dir * _radius * randf() * 0.6,
-			"v": dir * spd,
-			"r": _radius * randf_range(0.07, 0.22),
-			"c": COLOR_BALL.darkened(randf() * 0.45),
-		})
+		(
+			_pieces
+			. append(
+				{
+					"p": c + dir * _radius * randf() * 0.6,
+					"v": dir * spd,
+					"r": _radius * randf_range(0.07, 0.22),
+					"c": COLOR_BALL.darkened(randf() * 0.45),
+				}
+			)
+		)
 
 
 func _update_explosion(delta: float) -> void:
@@ -209,6 +219,7 @@ func _go_to_lane(lane: int) -> void:
 
 
 # --- Input -------------------------------------------------------------------
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and event.pressed:
@@ -237,6 +248,7 @@ func _to_menu() -> void:
 
 # --- Drawing -----------------------------------------------------------------
 
+
 func _draw() -> void:
 	for row in _rows:
 		for lane in row.lanes:
@@ -247,6 +259,21 @@ func _draw() -> void:
 	else:
 		_draw_explosion()
 
+	if _debug_overlay:
+		var text := (
+			"cross %d ms  lane %d  rows %d  %d fps"
+			% [_cross_ms, _lane, _rows.size(), Engine.get_frames_per_second()]
+		)
+		draw_string(
+			ThemeDB.fallback_font,
+			Vector2(24, _view.y - 30),
+			text,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			34,
+			Color(0.5, 0.5, 0.5)
+		)
+
 
 func _draw_explosion() -> void:
 	var t := clampf(_dead_time / EXPLOSION_TIME, 0.0, 1.0)
@@ -255,7 +282,16 @@ func _draw_explosion() -> void:
 		var k := t / 0.4
 		var ring := COLOR_BALL
 		ring.a = 1.0 - k
-		draw_arc(Vector2(_ball_x, _ball_y), _radius * (0.8 + 1.6 * k), 0.0, TAU, 64, ring, _radius * 0.12 * (1.0 - k) + 2.0, true)
+		draw_arc(
+			Vector2(_ball_x, _ball_y),
+			_radius * (0.8 + 1.6 * k),
+			0.0,
+			TAU,
+			64,
+			ring,
+			_radius * 0.12 * (1.0 - k) + 2.0,
+			true
+		)
 	for piece in _pieces:
 		var col: Color = piece.c
 		col.a = 1.0 - t
@@ -272,11 +308,18 @@ func _draw_ball(c: Vector2) -> void:
 			continue  # seam is on the hidden side
 		var y := -r * sin(a)
 		var half := sqrt(maxf(r * r - y * y, 0.0))
-		draw_line(c + Vector2(-half, y), c + Vector2(half, y), COLOR_BALL_SEAM, r * 0.12 * cos(a) + 2.0, true)
+		draw_line(
+			c + Vector2(-half, y),
+			c + Vector2(half, y),
+			COLOR_BALL_SEAM,
+			r * 0.12 * cos(a) + 2.0,
+			true
+		)
 	draw_arc(c, r, 0.0, TAU, 64, Color(0.45, 0.0, 0.0), 4.0, true)
 
 
 # --- Save --------------------------------------------------------------------
+
 
 func _load_best() -> int:
 	var cfg := ConfigFile.new()
@@ -287,5 +330,13 @@ func _load_best() -> int:
 
 func _save_best() -> void:
 	var cfg := ConfigFile.new()
+	cfg.load(SAVE_PATH)  # keep other sections (settings)
 	cfg.set_value("score", "best", _best)
 	cfg.save(SAVE_PATH)
+
+
+func _load_setting(key: String, default: Variant) -> Variant:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) == OK:
+		return cfg.get_value("settings", key, default)
+	return default

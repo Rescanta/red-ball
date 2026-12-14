@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Lint + format-check staged GDScript, then run the test suite. Skip with --no-verify.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+gd=$(git diff --cached --name-only --diff-filter=ACM -- '*.gd' | grep -v '^build_info.gd$' || true)
+if [ -n "$gd" ]; then
+	~/.local/bin/gdformat --check $gd || { echo "pre-commit: run ~/.local/bin/gdformat on the files above"; exit 1; }
+	~/.local/bin/gdlint $gd
+fi
+tools/test.sh >/tmp/redball-precommit-tests.log 2>&1 || {
+	cat /tmp/redball-precommit-tests.log
+	echo "pre-commit: tests failed"
+	exit 1
+}
+tail -1 /tmp/redball-precommit-tests.log

@@ -14,3 +14,12 @@ One-time: Developer options > Wireless debugging > Pair device with pairing code
 then `adb pair <ip:port> <code>`. Afterwards just keep Wireless debugging ON and the
 phone on the same Wi-Fi; `tools/run-on-phone.sh` finds it automatically. If it ever
 can't, toggle Wireless debugging off/on (it turns off when you switch networks).
+
+## Emulator
+`tools/run-in-emulator.sh` opens the Android emulator (virtual phone "RedBall", same
+screen as the real one) and installs the latest build. The menu's bottom-right corner
+shows which build is installed (commit · build time, `+` = uncommitted changes).
+
+## Tests
+`tools/test.sh` runs the headless test suite; a pre-commit hook runs it plus
+`gdlint`/`gdformat --check` automatically.

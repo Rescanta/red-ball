@@ -5,7 +5,16 @@
 export JAVA_HOME="$HOME/.local/jdk/17" ANDROID_HOME="$HOME/Android/Sdk"
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
 
-_list_phones() { adb devices | awk 'NR>1 && $2=="device" {print $1}'; }
+# Real phones only (the emulator shows up as emulator-NNNN and is never picked).
+_list_phones() { adb devices | awk 'NR>1 && $2=="device" && $1 !~ /^emulator-/ {print $1}'; }
+
+# Serial of a running emulator, empty if none.
+emulator_serial() { adb devices | awk 'NR>1 && $2=="device" && $1 ~ /^emulator-/ {print $1; exit}'; }
+
+# Fail unless the game is the app currently in front on the phone (don't disturb other apps).
+game_in_focus() {
+	adb shell dumpsys window 2>/dev/null | grep -q "mCurrentFocus=.*com.tom.androidgame"
+}
 
 pick_phone() {
 	adb start-server >/dev/null 2>&1
