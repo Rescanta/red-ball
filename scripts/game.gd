@@ -1,10 +1,11 @@
 extends Node2D
 ## Endless 3-lane runner. A red ball rolls "forward" (up the screen) while a row of
 ## two black squares slides down from the top, leaving one lane free. As soon as a
-## row has passed the ball, the next row appears at the top.
+## row has passed the ball, the next row appears at the top; the passed row keeps
+## sliding down until it leaves the screen. Hitting a square makes the ball explode.
 ##
-## Controls: touch a lane and the ball jumps there on touch-down (sliding the finger into
-## another lane moves it again). Arrow keys / A, D on desktop.
+## Controls: each touch moves the ball one lane toward the side of the screen you touched
+## (left or right of the ball), instantly on touch-down. Arrow keys / A, D on desktop.
 
 const LANES := 3
 const SQUARE_FILL := 0.84           # square side as a fraction of lane width
@@ -22,6 +23,10 @@ const COLOR_BALL := Color(0.9, 0.08, 0.08)
 const COLOR_BALL_SEAM := Color(0.6, 0.02, 0.02)
 const COLOR_SQUARE := Color.BLACK
 
+const EXPLOSION_PIECES := 36
+const EXPLOSION_TIME := 0.8        # seconds the fragments live
+const GAME_OVER_DELAY := 0.9       # seconds from crash to the game-over panel
+
 # Layout (recomputed when the screen size changes)
 var _view := Vector2.ZERO
 var _lane_w := 0.0
@@ -34,14 +39,15 @@ var _lane := 1
 var _ball_x := 0.0
 var _cross_ms := START_CROSS_MS
 var _roll := 0.0             # ball rotation, radians
-var _row_y := 0.0            # top edge of the current obstacle row
-var _row_lanes: Array[int] = []
+# Obstacle rows: {"y": top edge, "lanes": Array[int], "passed": bool}. The last row is
+# the one still coming at the ball; passed rows slide off the bottom and are dropped.
+var _rows: Array[Dictionary] = []
 var _score := 0
 var _best := 0
 var _alive := true
-
-# Touch tracking
-var _touch_ignored := false  # touch began while dead (game-over screen)
+var _dead_time := 0.0         # seconds since the crash
+# Explosion fragments: {"p": Vector2, "v": Vector2, "r": float, "c": Color}
+var _pieces: Array[Dictionary] = []
 
 @onready var _score_label: Label = $HUD/Score
 @onready var _game_over: Control = $HUD/GameOver
@@ -71,6 +77,8 @@ func _restart() -> void:
 	_cross_ms = START_CROSS_MS
 	_score = 0
 	_alive = true
+	_pieces.clear()
+	_rows.clear()
 	_score_label.text = "0"
 	_game_over.visible = false
 	_spawn_row()
@@ -78,11 +86,11 @@ func _restart() -> void:
 
 func _spawn_row() -> void:
 	var free_lane := randi() % LANES
-	_row_lanes.clear()
+	var lanes: Array[int] = []
 	for i in LANES:
 		if i != free_lane:
-			_row_lanes.append(i)
-	_row_y = -_square
+			lanes.append(i)
+	_rows.append({"y": -_square, "lanes": lanes, "passed": false})
 
 
 func _lane_center(lane: int) -> float:
@@ -92,25 +100,35 @@ func _lane_center(lane: int) -> float:
 func _process(delta: float) -> void:
 	delta = minf(delta, 0.05)  # avoid huge jumps after the app resumes
 	if _alive:
-		var move := _speed() * delta
-		_roll += move / _radius
-
-		# Move in small sub-steps so a fast row can never jump over the ball in one frame.
-		var steps := maxi(1, ceili(move / (_radius * 0.25)))
-		var hit := false
-		for i in steps:
-			_row_y += move / steps
-			if _hits_obstacle():
-				hit = true
-				break
-		if hit:
-			_die()
-		elif _row_y > _ball_y + _radius:
-			_score += 1
-			_score_label.text = str(_score)
-			_cross_ms = _next_cross_ms(_cross_ms)
-			_spawn_row()
+		_update_rows(delta)
+	else:
+		_update_explosion(delta)
 	queue_redraw()
+
+
+func _update_rows(delta: float) -> void:
+	var move := _speed() * delta
+	_roll += move / _radius
+
+	# Move in small sub-steps so a fast row can never jump over the ball in one frame.
+	var steps := maxi(1, ceili(move / (_radius * 0.25)))
+	for i in steps:
+		for row in _rows:
+			row.y += move / steps
+		if _hits_obstacle():
+			_die()
+			return
+
+	var current: Dictionary = _rows.back()
+	if not current.passed and current.y > _ball_y + _radius:
+		current.passed = true
+		_score += 1
+		_score_label.text = str(_score)
+		_cross_ms = _next_cross_ms(_cross_ms)
+		_spawn_row()
+
+	# Drop rows that have fully left the bottom of the screen.
+	_rows = _rows.filter(func(r: Dictionary) -> bool: return r.y < _view.y)
 
 
 ## Pixels per second so a row crosses the full screen (plus its own height) in _cross_ms.
@@ -129,31 +147,55 @@ static func _next_cross_ms(ms: int) -> int:
 func _hits_obstacle() -> bool:
 	var center := Vector2(_ball_x, _ball_y)
 	var limit := _radius * HIT_FORGIVENESS
-	for lane in _row_lanes:
-		var rect := _square_rect(lane)
-		var nearest := Vector2(
-			clampf(center.x, rect.position.x, rect.end.x),
-			clampf(center.y, rect.position.y, rect.end.y))
-		if center.distance_to(nearest) < limit:
-			return true
+	for row in _rows:
+		for lane in row.lanes:
+			var rect := _square_rect(lane, row.y)
+			var nearest := Vector2(
+				clampf(center.x, rect.position.x, rect.end.x),
+				clampf(center.y, rect.position.y, rect.end.y))
+			if center.distance_to(nearest) < limit:
+				return true
 	return false
 
 
-func _square_rect(lane: int) -> Rect2:
-	return Rect2(_lane_center(lane) - _square * 0.5, _row_y, _square, _square)
+func _square_rect(lane: int, top: float) -> Rect2:
+	return Rect2(_lane_center(lane) - _square * 0.5, top, _square, _square)
 
 
 func _die() -> void:
 	_alive = false
-	Input.vibrate_handheld(200)
+	_dead_time = 0.0
+	Input.vibrate_handheld(250)
+	_explode()
 	if _score > _best:
 		_best = _score
 		_save_best()
 	$HUD/GameOver/VBox/ScoreLabel.text = "Score: %d" % _score
 	$HUD/GameOver/VBox/BestLabel.text = "Best: %d" % _best
-	await get_tree().create_timer(0.35).timeout
-	_game_over.visible = true
-	$HUD/GameOver/VBox/Retry.grab_focus()
+
+
+func _explode() -> void:
+	_pieces.clear()
+	var c := Vector2(_ball_x, _ball_y)
+	for i in EXPLOSION_PIECES:
+		var dir := Vector2.from_angle(randf() * TAU)
+		var spd := _radius * randf_range(2.5, 9.0)
+		_pieces.append({
+			"p": c + dir * _radius * randf() * 0.6,
+			"v": dir * spd,
+			"r": _radius * randf_range(0.07, 0.22),
+			"c": COLOR_BALL.darkened(randf() * 0.45),
+		})
+
+
+func _update_explosion(delta: float) -> void:
+	_dead_time += delta
+	for piece in _pieces:
+		piece.p += piece.v * delta
+		piece.v *= exp(-3.0 * delta)  # air drag
+	if _dead_time >= GAME_OVER_DELAY and not _game_over.visible:
+		_game_over.visible = true
+		$HUD/GameOver/VBox/Retry.grab_focus()
 
 
 func _move(dir: int) -> void:
@@ -166,20 +208,12 @@ func _go_to_lane(lane: int) -> void:
 		_ball_x = _lane_center(_lane)  # instant: the ball teleports to the new lane
 
 
-func _lane_at(x: float) -> int:
-	return clampi(int(x / _lane_w), 0, LANES - 1)
-
-
 # --- Input -------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and event.pressed:
-		# A touch that began on the game-over screen must not steer the next run.
-		_touch_ignored = not _alive
-		if not _touch_ignored:
-			_go_to_lane(_lane_at(event.position.x))
-	elif event is InputEventScreenDrag and not _touch_ignored:
-		_go_to_lane(_lane_at(event.position.x))
+		# One lane per touch, toward the side of the ball that was touched.
+		_move(-1 if event.position.x < _ball_x else 1)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_LEFT, KEY_A:
@@ -202,10 +236,28 @@ func _to_menu() -> void:
 # --- Drawing -----------------------------------------------------------------
 
 func _draw() -> void:
-	for lane in _row_lanes:
-		draw_rect(_square_rect(lane), COLOR_SQUARE)
+	for row in _rows:
+		for lane in row.lanes:
+			draw_rect(_square_rect(lane, row.y), COLOR_SQUARE)
 
-	_draw_ball(Vector2(_ball_x, _ball_y))
+	if _alive:
+		_draw_ball(Vector2(_ball_x, _ball_y))
+	else:
+		_draw_explosion()
+
+
+func _draw_explosion() -> void:
+	var t := clampf(_dead_time / EXPLOSION_TIME, 0.0, 1.0)
+	# Expanding shock ring that fades out quickly.
+	if t < 0.4:
+		var k := t / 0.4
+		var ring := COLOR_BALL
+		ring.a = 1.0 - k
+		draw_arc(Vector2(_ball_x, _ball_y), _radius * (0.8 + 1.6 * k), 0.0, TAU, 64, ring, _radius * 0.12 * (1.0 - k) + 2.0, true)
+	for piece in _pieces:
+		var col: Color = piece.c
+		col.a = 1.0 - t
+		draw_circle(piece.p, piece.r * (1.0 - 0.5 * t), col, true, -1.0, true)
 
 
 func _draw_ball(c: Vector2) -> void:
