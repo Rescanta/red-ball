@@ -11,9 +11,8 @@ const SQUARE_FILL := 0.84           # square side as a fraction of lane width
 # top edge -> fully below the bottom edge). It shrinks with every point scored.
 const START_CROSS_MS := 3000
 # [faster-than-this threshold (ms), step per point (ms)], applied top to bottom.
-const CROSS_STEPS := [[1000, 100], [500, 25], [300, 10]]
-const MIN_CROSS_MS := 300
-const LANE_SWITCH_SHARPNESS := 18.0 # higher = snappier sideways movement
+const CROSS_STEPS := [[1000, 100], [500, 25], [100, 10]]
+const MIN_CROSS_MS := 100
 const HIT_FORGIVENESS := 0.85       # collide when overlap is deeper than this * radius
 const SWIPE_MIN := 60.0
 const TAP_MAX := 30.0
@@ -97,7 +96,6 @@ func _process(delta: float) -> void:
 	if _alive:
 		var move := _speed() * delta
 		_roll += move / _radius
-		_ball_x = lerpf(_ball_x, _lane_center(_lane), 1.0 - exp(-LANE_SWITCH_SHARPNESS * delta))
 
 		# Move in small sub-steps so a fast row can never jump over the ball in one frame.
 		var steps := maxi(1, ceili(move / (_radius * 0.25)))
@@ -122,7 +120,7 @@ func _speed() -> float:
 	return (_view.y + _square) / (_cross_ms / 1000.0)
 
 
-## 3000 -> 1000 in 100 ms steps, -> 500 in 25 ms steps, -> 300 in 10 ms steps, then stays.
+## 3000 -> 1000 in 100 ms steps, -> 500 in 25 ms steps, -> 100 in 10 ms steps, then stays.
 static func _next_cross_ms(ms: int) -> int:
 	for step in CROSS_STEPS:
 		if ms > step[0]:
@@ -163,6 +161,7 @@ func _die() -> void:
 func _move(dir: int) -> void:
 	if _alive:
 		_lane = clampi(_lane + dir, 0, LANES - 1)
+		_ball_x = _lane_center(_lane)  # instant: the ball teleports to the new lane
 
 
 # --- Input -------------------------------------------------------------------
@@ -219,8 +218,6 @@ func _draw_ball(c: Vector2) -> void:
 		var y := -r * sin(a)
 		var half := sqrt(maxf(r * r - y * y, 0.0))
 		draw_line(c + Vector2(-half, y), c + Vector2(half, y), COLOR_BALL_SEAM, r * 0.12 * cos(a) + 2.0, true)
-	# Simple highlight so it reads as a sphere.
-	draw_circle(c + Vector2(-r * 0.35, -r * 0.35), r * 0.22, Color(1, 1, 1, 0.35), true, -1.0, true)
 	draw_arc(c, r, 0.0, TAU, 64, Color(0.45, 0.0, 0.0), 4.0, true)
 
 
