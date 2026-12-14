@@ -2,9 +2,18 @@
 
 Personal mobile game, sideloaded to my phone over USB. Never published to a store.
 
+## Game: "Red Ball"
+Subway-Surfers-like endless runner on a white screen. A red ball rolls up the screen
+in one of 3 lanes. One row of 2 black squares (side ~= lane width, ball diameter == square side)
+slides down, leaving one lane free. When the row passes the ball, a new row spawns at
+the top immediately. Speed ramps up. Swipe/tap to change lanes. Best score saved to `user://save.cfg`.
+
 ## Layout
-- `project.godot` – engine config (Mobile renderer, portrait 1080x1920, touch input)
-- `scenes/` – `.tscn` scenes; `scripts/` – GDScript; `assets/` – art/audio
+- `project.godot` – engine config (Mobile renderer, portrait 1080x1920, white clear color, touch input)
+- `scenes/menu.tscn` + `scripts/menu.gd` – main menu (New Game, Continue/Settings disabled, Exit)
+- `scenes/game.tscn` + `scripts/game.gd` – gameplay (drawn with `_draw`), HUD, game-over overlay
+- `ui/theme.tres` – global theme (black rounded buttons, grey disabled, black labels)
+- `assets/` – art/audio
 - `export_presets.cfg` – Android debug export (arm64 only, no Gradle build)
 - `tools/run-on-phone.sh` – export debug APK, `adb install`, launch
 
