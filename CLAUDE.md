@@ -23,7 +23,9 @@ the snow takes the background color), vibration on/off, menu + game music picked
 every run), debug overlay. All stored in `user://save.cfg` by the `Settings` autoload.
 Secret: tapping the "RED BALL" title 7 times (<=1.5 s apart) reveals a "Cheat codes" button above
 Settings (remembered). Codes (case/spaces ignored): GHOST (toggle: pass through cubes, best not saved),
-RAINBOW (toggle: all colors unlocked), BEST <n> (set best), NOCHEATS (all off). Logic in `Settings.apply_cheat`.
+RAINBOW (toggle: all colors unlocked), BEST <n> (set best), HIGHSCORECHEAT (best -> at least 100),
+SPEEDHACK (toggle: half speed), INVINCIBILITY3 (toggle: first 3 cube hits per run pass through, HUD
+shows "Shields: n"), NOCHEATS (all toggles off). Logic in `Settings.apply_cheat`.
 Font: Baloo 2 Bold (OFL, chosen to resemble Battleheart Legacy's rounded UI font).
 Menu shows a build stamp (commit, `+` if uncommitted, build time) bottom-right.
 

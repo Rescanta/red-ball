@@ -19,6 +19,9 @@ const UNLOCK_BG := 40
 const COLOR_KEYS := {"ball": DEFAULT_BALL, "square": DEFAULT_SQUARE, "bg": DEFAULT_BG}
 const UNLOCKS := {"ball": UNLOCK_BALL, "square": UNLOCK_SQUARE, "bg": UNLOCK_BG}
 const MUSIC_SLOTS := ["menu", "game"]
+const CHEAT_BEST := 100  # HIGHSCORECHEAT raises the best score to this
+const SLOW_FACTOR := 2.0  # SPEEDHACK: rows take this many times longer to cross
+const SHIELDS := 3  # INVINCIBILITY3: cube hits passed through per run
 
 ## Tests point this at a scratch file so they never touch the real save.
 var save_path := DEFAULT_PATH
@@ -30,6 +33,8 @@ var debug_overlay := false
 var cheats_found := false
 var ghost := false  # ball passes through cubes; such runs don't count for best
 var unlock_all := false  # every color choice unlocked regardless of best
+var slow_motion := false  # game runs at half speed
+var shields := false  # the first SHIELDS cube hits of each run pass through
 # Chosen colors, kept even while locked (applied by color()).
 var _colors := {}
 # slot -> {"name": shown name, "file": copy inside user://music}
@@ -49,6 +54,8 @@ func load_save() -> void:
 	cheats_found = bool(cfg.get_value("cheats", "found", false))
 	ghost = bool(cfg.get_value("cheats", "ghost", false))
 	unlock_all = bool(cfg.get_value("cheats", "unlock_all", false))
+	slow_motion = bool(cfg.get_value("cheats", "slow_motion", false))
+	shields = bool(cfg.get_value("cheats", "shields", false))
 	_colors.clear()
 	for key in COLOR_KEYS:
 		_colors[key] = cfg.get_value("colors", key, COLOR_KEYS[key])
@@ -69,6 +76,8 @@ func save() -> void:
 	cfg.set_value("cheats", "found", cheats_found)
 	cfg.set_value("cheats", "ghost", ghost)
 	cfg.set_value("cheats", "unlock_all", unlock_all)
+	cfg.set_value("cheats", "slow_motion", slow_motion)
+	cfg.set_value("cheats", "shields", shields)
 	for key in _colors:
 		cfg.set_value("colors", key, _colors[key])
 	for slot in MUSIC_SLOTS:
@@ -95,27 +104,45 @@ func submit_score(score: int) -> bool:
 ##   GHOST      toggle: pass through cubes (best score isn't saved meanwhile)
 ##   RAINBOW    toggle: unlock every color choice
 ##   BEST <n>   set the best score (so Continue reaches n - 30)
+##   HIGHSCORECHEAT  raise the best score to 100
+##   SPEEDHACK  toggle: the game runs at half speed
+##   INVINCIBILITY3  toggle: the first 3 cube hits of each run pass through
 ##   NOCHEATS   turn every cheat off
 func apply_cheat(code: String) -> String:
 	var c := code.strip_edges().to_upper().replace(" ", "")
-	if c == "GHOST":
-		ghost = not ghost
-		save()
-		return "Ghost mode %s" % ("ON" if ghost else "OFF")
-	if c == "RAINBOW":
-		unlock_all = not unlock_all
-		save()
-		return "All colors %s" % ("unlocked" if unlock_all else "locked again")
-	if c.begins_with("BEST") and c.substr(4).is_valid_int():
-		best = clampi(int(c.substr(4)), 0, 100000)
-		save()
-		return "Best score set to %d" % best
-	if c == "NOCHEATS":
-		ghost = false
-		unlock_all = false
-		save()
-		return "Cheats off"
-	return "Unknown code"
+	var number := c.substr(4)  # for BEST <n>
+	if c.begins_with("BEST") and number.is_valid_int():
+		c = "BEST"
+	var msg := ""
+	match c:
+		"GHOST":
+			ghost = not ghost
+			msg = "Ghost mode %s" % ("ON" if ghost else "OFF")
+		"RAINBOW":
+			unlock_all = not unlock_all
+			msg = "All colors %s" % ("unlocked" if unlock_all else "locked again")
+		"BEST":
+			best = clampi(int(number), 0, 100000)
+			msg = "Best score set to %d" % best
+		"HIGHSCORECHEAT":
+			best = maxi(best, CHEAT_BEST)
+			msg = "Best score is now %d" % best
+		"SPEEDHACK":
+			slow_motion = not slow_motion
+			msg = "Half speed %s" % ("ON" if slow_motion else "OFF")
+		"INVINCIBILITY3":
+			shields = not shields
+			msg = "%d shields per run %s" % [SHIELDS, "ON" if shields else "OFF"]
+		"NOCHEATS":
+			ghost = false
+			unlock_all = false
+			slow_motion = false
+			shields = false
+			msg = "Cheats off"
+		_:
+			return "Unknown code"
+	save()
+	return msg
 
 
 ## Short list of the cheats that are on, "" if none.
@@ -125,6 +152,10 @@ func active_cheats() -> String:
 		on.append("Ghost")
 	if unlock_all:
 		on.append("Rainbow")
+	if slow_motion:
+		on.append("Speedhack")
+	if shields:
+		on.append("Invincibility3")
 	return ", ".join(on)
 
 

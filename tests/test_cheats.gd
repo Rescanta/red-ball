@@ -75,3 +75,44 @@ func test_menu_code_entry_updates_continue() -> void:
 	menu.close_cheats()
 	check(not menu.get_node("CheatPanel").visible, "panel closes")
 	menu.free()
+
+
+func test_highscore_cheat() -> void:
+	settings.best = 40
+	check_eq(settings.apply_cheat("highscoreCheat"), "Best score is now 100", "message")
+	check_eq(settings.best, 100, "raised to 100")
+	settings.best = 150
+	settings.apply_cheat("HIGHSCORECHEAT")
+	check_eq(settings.best, 150, "never lowers a higher best")
+
+
+func test_speedhack_halves_speed() -> void:
+	var normal: float = game._speed()
+	settings.apply_cheat("speedhack")
+	check_near(game._speed(), normal / 2.0, 0.001, "half speed")
+	settings.apply_cheat("speedhack")
+	check_near(game._speed(), normal, 0.001, "toggles back")
+
+
+func test_invincibility3_passes_three_hits() -> void:
+	settings.apply_cheat("invincibility3")
+	game._restart()
+	check_eq(game._shields, 3, "3 shields at start")
+	check(game.get_node("HUD/Shields").visible, "shown in HUD")
+	var guard := 0
+	while game._alive and guard < 10000:  # never dodge
+		step()
+		guard += 1
+	check(not game._alive, "4th hit explodes")
+	check_eq(game._shields, 0, "all used")
+	check(game._score >= 3, "passed at least 3 rows (3 through cubes)")
+	game._restart()
+	check_eq(game._shields, 3, "refilled for the next run")
+
+
+func test_nocheats_clears_new_cheats() -> void:
+	settings.apply_cheat("speedhack")
+	settings.apply_cheat("invincibility3")
+	check_eq(settings.active_cheats(), "Speedhack, Invincibility3", "active list")
+	settings.apply_cheat("nocheats")
+	check(not settings.slow_motion and not settings.shields, "off")

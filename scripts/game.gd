@@ -71,6 +71,7 @@ var _trail: Array[PackedVector2Array] = []
 # Explosion fragments: {"p": Vector2, "v": Vector2, "r": float, "c": Color}
 var _pieces: Array[Dictionary] = []
 var _debug_overlay := false
+var _shields := 0  # INVINCIBILITY3 cheat: collisions left to pass through this run
 
 # Colors (from Settings)
 var _ball_color := Settings.DEFAULT_BALL
@@ -98,6 +99,7 @@ func _ready() -> void:
 	_ground.material.set_shader_parameter("base_color", _bg_color)
 	var text := Settings.text_color()
 	_score_label.add_theme_color_override("font_color", text)
+	$HUD/Shields.add_theme_color_override("font_color", text)
 	for label in $HUD/GameOver/VBox.get_children():
 		if label is Label:
 			label.add_theme_color_override("font_color", text)
@@ -134,6 +136,8 @@ func _restart() -> void:
 	_pieces.clear()
 	_rows.clear()
 	_score_label.text = str(_score)
+	_shields = Settings.SHIELDS if Settings.shields else 0
+	_show_shields()
 	_game_over.visible = false
 	_spawn_row()
 	_update_light()
@@ -174,9 +178,18 @@ func _update_rows(delta: float) -> void:
 	for i in steps:
 		for row in _rows:
 			row.y += move / steps
-		if not Settings.ghost and _hits_obstacle():
-			_die()
-			return
+		var hit := _hit_row()
+		if not hit.is_empty() and not Settings.ghost:
+			if _shields > 0:
+				# Passes through: this row can't hit the ball again.
+				_shields -= 1
+				hit.ghosted = true
+				_show_shields()
+				if Settings.vibration:
+					Input.vibrate_handheld(60)
+			else:
+				_die()
+				return
 
 	var current: Dictionary = _rows.back()
 	if not current.passed and current.y > _ball_y + _radius:
@@ -191,9 +204,11 @@ func _update_rows(delta: float) -> void:
 	_update_trail()
 
 
-## Pixels per second so a row crosses the full screen (plus its own height) in _cross_ms.
+## Pixels per second so a row crosses the full screen (plus its own height) in _cross_ms
+## (twice as long with the SPEEDHACK cheat).
 func _speed() -> float:
-	return (_view.y + _square) / (_cross_ms / 1000.0)
+	var ms := _cross_ms * (Settings.SLOW_FACTOR if Settings.slow_motion else 1.0)
+	return (_view.y + _square) / (ms / 1000.0)
 
 
 ## 3000 -> 1000 in 100 ms steps, -> 500 in 25 ms steps, -> 100 in 10 ms steps, then stays.
@@ -219,18 +234,34 @@ static func max_continue_score(best: int) -> int:
 	return maxi(best - CONTINUE_BEHIND, 0)
 
 
+func _show_shields() -> void:
+	$HUD/Shields.visible = Settings.shields
+	$HUD/Shields.text = "Shields: %d" % _shields
+
+
+## The row whose cube the ball touches ({} if none); rows already passed through don't count.
+func _hit_row() -> Dictionary:
+	for row in _rows:
+		if not row.get("ghosted", false) and _row_hits(row):
+			return row
+	return {}
+
+
 func _hits_obstacle() -> bool:
+	return not _hit_row().is_empty()
+
+
+func _row_hits(row: Dictionary) -> bool:
 	var center := Vector2(_ball_x, _ball_y)
 	var limit := _radius * HIT_FORGIVENESS
-	for row in _rows:
-		for lane in row.lanes:
-			var rect := _square_rect(lane, row.y)
-			var nearest := Vector2(
-				clampf(center.x, rect.position.x, rect.end.x),
-				clampf(center.y, rect.position.y, rect.end.y)
-			)
-			if center.distance_to(nearest) < limit:
-				return true
+	for lane in row.lanes:
+		var rect := _square_rect(lane, row.y)
+		var nearest := Vector2(
+			clampf(center.x, rect.position.x, rect.end.x),
+			clampf(center.y, rect.position.y, rect.end.y)
+		)
+		if center.distance_to(nearest) < limit:
+			return true
 	return false
 
 
