@@ -26,7 +26,7 @@ pick_phone() {
 		return 1
 	fi
 	# USB serials have no ':' and no '._adb-tls' suffix.
-	ANDROID_SERIAL=$(echo "$phones" | grep -v -e ':' -e '_adb-tls' | head -1)
+	ANDROID_SERIAL=$(echo "$phones" | grep -v -e ':' -e '_adb-tls' | head -1 || true)
 	[ -n "$ANDROID_SERIAL" ] || ANDROID_SERIAL=$(echo "$phones" | head -1)
 	export ANDROID_SERIAL
 	echo "Using phone: $ANDROID_SERIAL"
