@@ -14,6 +14,11 @@ var failures: Array[String] = []
 func setup(scene_tree: SceneTree) -> void:
 	tree = scene_tree
 	GAME_SCRIPT.start_score = 0
+	# Fresh default settings in a scratch file: never read or write the real save.
+	var settings: Node = scene_tree.root.get_node("Settings")
+	settings.save_path = "user://test_save.cfg"
+	DirAccess.remove_absolute(settings.save_path)
+	settings.load_save()
 	game = GAME_SCENE.instantiate()
 	tree.root.add_child(game)
 	game.process_mode = Node.PROCESS_MODE_DISABLED  # tests drive it via step()

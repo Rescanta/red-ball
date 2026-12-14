@@ -1,0 +1,204 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/settings_menu.gd" id="1"]
+[ext_resource type="Material" path="res://shaders/snow_material.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/snow_ground.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/palette_grid.gd" id="4"]
+
+[node name="Settings" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Ground" type="ColorRect" parent="."]
+material = ExtResource("2")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3")
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 90
+theme_override_constants/margin_top = 110
+theme_override_constants/margin_right = 90
+theme_override_constants/margin_bottom = 80
+
+[node name="VBox" type="VBoxContainer" parent="Scroll/Margin"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 30
+
+[node name="Title" type="Label" parent="Scroll/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 110
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="BallColor" type="Button" parent="Scroll/Margin/VBox"]
+custom_minimum_size = Vector2(150, 140)
+layout_mode = 2
+icon_alignment = 2
+expand_icon = false
+theme_override_font_sizes/font_size = 56
+text = "Ball color"
+
+[node name="SquareColor" type="Button" parent="Scroll/Margin/VBox"]
+custom_minimum_size = Vector2(150, 140)
+layout_mode = 2
+icon_alignment = 2
+expand_icon = false
+theme_override_font_sizes/font_size = 56
+text = "Square color"
+
+[node name="BgColor" type="Button" parent="Scroll/Margin/VBox"]
+custom_minimum_size = Vector2(150, 140)
+layout_mode = 2
+icon_alignment = 2
+expand_icon = false
+theme_override_font_sizes/font_size = 56
+text = "Background color"
+
+[node name="Vibration" type="Button" parent="Scroll/Margin/VBox"]
+custom_minimum_size = Vector2(150, 140)
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+text = "Vibration: On"
+
+[node name="MenuMusic" type="HBoxContainer" parent="Scroll/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Pick" type="Button" parent="Scroll/Margin/VBox/MenuMusic"]
+custom_minimum_size = Vector2(150, 140)
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+text_overrun_behavior = 3
+theme_override_font_sizes/font_size = 56
+text = "Menu music: none"
+
+[node name="Clear" type="Button" parent="Scroll/Margin/VBox/MenuMusic"]
+custom_minimum_size = Vector2(150, 140)
+layout_mode = 2
+theme_override_font_sizes/font_size = 90
+text = "×"
+
+[node name="GameMusic" type="HBoxContainer" parent="Scroll/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Pick" type="Button" parent="Scroll/Margin/VBox/GameMusic"]
+custom_minimum_size = Vector2(150, 140)
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+text_overrun_behavior = 3
+theme_override_font_sizes/font_size = 56
+text = "Game music: none"
+
+[node name="Clear" type="Button" parent="Scroll/Margin/VBox/GameMusic"]
+custom_minimum_size = Vector2(150, 140)
+layout_mode = 2
+theme_override_font_sizes/font_size = 90
+text = "×"
+
+[node name="Debug" type="Button" parent="Scroll/Margin/VBox"]
+custom_minimum_size = Vector2(150, 140)
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+text = "Debug overlay: Off"
+
+[node name="Status" type="Label" parent="Scroll/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Back" type="Button" parent="Scroll/Margin/VBox"]
+custom_minimum_size = Vector2(150, 140)
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+text = "Back"
+
+[node name="Palette" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Bg" type="ColorRect" parent="Palette"]
+material = ExtResource("2")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Palette"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -495.0
+offset_top = -880.0
+offset_right = 495.0
+offset_bottom = 880.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="Title" type="Label" parent="Palette/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 72
+text = "Ball color"
+horizontal_alignment = 1
+
+[node name="Grid" type="Control" parent="Palette/VBox"]
+custom_minimum_size = Vector2(990, 1320)
+layout_mode = 2
+script = ExtResource("4")
+
+[node name="Buttons" type="HBoxContainer" parent="Palette/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 30
+
+[node name="Default" type="Button" parent="Palette/VBox/Buttons"]
+custom_minimum_size = Vector2(150, 140)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 56
+text = "Default"
+
+[node name="Done" type="Button" parent="Palette/VBox/Buttons"]
+custom_minimum_size = Vector2(150, 140)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 56
+text = "Done"
