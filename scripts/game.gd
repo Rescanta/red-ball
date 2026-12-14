@@ -11,8 +11,8 @@ const SQUARE_FILL := 0.84           # square side as a fraction of lane width
 # top edge -> fully below the bottom edge). It shrinks with every point scored.
 const START_CROSS_MS := 3000
 # [faster-than-this threshold (ms), step per point (ms)], applied top to bottom.
-const CROSS_STEPS := [[1000, 100], [500, 25], [100, 10]]
-const MIN_CROSS_MS := 100
+const CROSS_STEPS := [[1000, 100], [500, 25], [300, 10]]
+const MIN_CROSS_MS := 300
 const LANE_SWITCH_SHARPNESS := 18.0 # higher = snappier sideways movement
 const HIT_FORGIVENESS := 0.85       # collide when overlap is deeper than this * radius
 const SWIPE_MIN := 60.0
@@ -122,7 +122,7 @@ func _speed() -> float:
 	return (_view.y + _square) / (_cross_ms / 1000.0)
 
 
-## 3000 -> 1000 in 100 ms steps, -> 500 in 25 ms steps, -> 100 in 10 ms steps, then stays.
+## 3000 -> 1000 in 100 ms steps, -> 500 in 25 ms steps, -> 300 in 10 ms steps, then stays.
 static func _next_cross_ms(ms: int) -> int:
 	for step in CROSS_STEPS:
 		if ms > step[0]:
