@@ -1,0 +1,17 @@
+# Godot
+.godot/
+.import/
+*.translation
+export.cfg
+export_credentials.cfg
+# Android build
+android/build/
+build/
+*.apk
+*.aab
+*.idsig
+*.keystore
+*.jks
+# Misc
+.claude/settings.local.json
+.DS_Store
