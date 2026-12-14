@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=5 format=3]
+[gd_resource type="Theme" load_steps=11 format=3]
 
 [sub_resource type="StyleBoxFlat" id="btn_normal"]
 content_margin_left = 32.0
@@ -35,6 +35,39 @@ corner_radius_bottom_left = 28
 
 [sub_resource type="StyleBoxEmpty" id="btn_focus"]
 
+[sub_resource type="StyleBoxFlat" id="slider_track"]
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.82, 0.82, 0.82, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="slider_fill"]
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="Gradient" id="grabber_gradient"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.97)
+colors = PackedColorArray(0.9, 0.08, 0.08, 1, 0.9, 0.08, 0.08, 0)
+
+[sub_resource type="GradientTexture2D" id="grabber"]
+gradient = SubResource("grabber_gradient")
+width = 72
+height = 72
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StyleBoxEmpty" id="slider_focus"]
+
 [resource]
 default_font_size = 64
 Button/colors/font_color = Color(1, 1, 1, 1)
@@ -50,3 +83,9 @@ Button/styles/hover_pressed = SubResource("btn_pressed")
 Button/styles/disabled = SubResource("btn_disabled")
 Button/styles/focus = SubResource("btn_focus")
 Label/colors/font_color = Color(0, 0, 0, 1)
+HSlider/icons/grabber = SubResource("grabber")
+HSlider/icons/grabber_highlight = SubResource("grabber")
+HSlider/styles/slider = SubResource("slider_track")
+HSlider/styles/grabber_area = SubResource("slider_fill")
+HSlider/styles/grabber_area_highlight = SubResource("slider_fill")
+HSlider/styles/focus = SubResource("slider_focus")

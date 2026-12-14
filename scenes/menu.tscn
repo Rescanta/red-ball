@@ -77,3 +77,102 @@ theme_override_font_sizes/font_size = 36
 text = "dev build"
 horizontal_alignment = 2
 vertical_alignment = 2
+
+[node name="Picker" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Bg" type="ColorRect" parent="Picker"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 1, 1, 1)
+
+[node name="VBox" type="VBoxContainer" parent="Picker"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -440.0
+offset_top = -620.0
+offset_right = 440.0
+offset_bottom = 620.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 44
+alignment = 1
+
+[node name="Title" type="Label" parent="Picker/VBox"]
+layout_mode = 2
+text = "Start from score"
+horizontal_alignment = 1
+
+[node name="Value" type="Label" parent="Picker/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 200
+text = "0"
+horizontal_alignment = 1
+
+[node name="Range" type="Label" parent="Picker/VBox"]
+modulate = Color(1, 1, 1, 0.5)
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+text = "0 – 0"
+horizontal_alignment = 1
+
+[node name="Slider" type="HSlider" parent="Picker/VBox"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+rounded = true
+
+[node name="Steps" type="HBoxContainer" parent="Picker/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Minus10" type="Button" parent="Picker/VBox/Steps"]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "−10"
+
+[node name="Minus1" type="Button" parent="Picker/VBox/Steps"]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "−1"
+
+[node name="Plus1" type="Button" parent="Picker/VBox/Steps"]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "+1"
+
+[node name="Plus10" type="Button" parent="Picker/VBox/Steps"]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "+10"
+
+[node name="Spacer" type="Control" parent="Picker/VBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+
+[node name="Start" type="Button" parent="Picker/VBox"]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+text = "Start"
+
+[node name="Back" type="Button" parent="Picker/VBox"]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+text = "Back"

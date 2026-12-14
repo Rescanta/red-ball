@@ -3,6 +3,7 @@ extends RefCounted
 ## Each test gets a fresh game scene in `game`, frozen so only `step()` advances it.
 
 const GAME_SCENE := preload("res://scenes/game.tscn")
+const GAME_SCRIPT := preload("res://scripts/game.gd")
 const DT := 1.0 / 60.0
 
 var game: Node2D
@@ -12,6 +13,7 @@ var failures: Array[String] = []
 
 func setup(scene_tree: SceneTree) -> void:
 	tree = scene_tree
+	GAME_SCRIPT.start_score = 0
 	game = GAME_SCENE.instantiate()
 	tree.root.add_child(game)
 	game.process_mode = Node.PROCESS_MODE_DISABLED  # tests drive it via step()

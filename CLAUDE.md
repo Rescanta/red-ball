@@ -10,6 +10,8 @@ slides down, leaving one lane free. When the row passes the ball, a new row spaw
 the top immediately; the passed row keeps sliding off the bottom. Hitting a square makes the ball
 explode into fragments, then the game-over panel shows. Speed is score-based: a row crosses the screen in 3000 ms, then
 -100 ms per point to 1000, -25 to 500, -10 to 100 ms (cap). No lane markings. Each touch moves the ball one lane toward the touched screen half (left half = left, right half = right), instantly on touch-down. Best score saved to `user://save.cfg`.
+Continue (enabled once best > 30) opens a picker (slider, ±1/±10) to start a run from any score
+0..best-30, with the speed that score would have; "Play Again" restarts from that same score.
 Menu shows a build stamp (commit, `+` if uncommitted, build time) bottom-right.
 Optional debug overlay (cross ms / lane / rows / fps): `[settings] debug_overlay=true` in save.cfg (Settings screen will toggle it later).
 
@@ -24,9 +26,9 @@ Optional debug overlay (cross ms / lane / rows / fps): `[settings] debug_overlay
 ## Layout
 - `project.godot` – engine config (Mobile renderer, portrait 1080x1920, white clear color, touch input;
   `rendering_method.emulator="gl_compatibility"` because Vulkan can't present in the emulator)
-- `scenes/menu.tscn` + `scripts/menu.gd` – main menu (New Game, Continue/Settings disabled, Exit, build stamp)
+- `scenes/menu.tscn` + `scripts/menu.gd` – main menu (New Game, Continue + start-score picker, Settings disabled, Exit, build stamp)
 - `scenes/game.tscn` + `scripts/game.gd` – gameplay (drawn with `_draw`), HUD, game-over overlay
-- `ui/theme.tres` – global theme (black rounded buttons, grey disabled, black labels)
+- `ui/theme.tres` – global theme (black rounded buttons, grey disabled, black labels, slider with red-ball grabber)
 - `tests/` – headless test suite (`test_*.gd` extend `test_case.gd`; `run_tests.gd` runner). Excluded from export.
 - `export_presets.cfg` – "Android" (phone, arm64) and "Android Emulator" (x86_64, feature tag `emulator`)
 - `build_info.gd` – generated per build by `tools/stamp-build.sh`, git-ignored

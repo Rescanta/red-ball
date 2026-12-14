@@ -18,6 +18,8 @@ const MIN_CROSS_MS := 100
 const HIT_FORGIVENESS := 0.85  # collide when overlap is deeper than this * radius
 const SAVE_PATH := "user://save.cfg"
 const MENU_SCENE := "res://scenes/menu.tscn"
+# Continue may start a run from any score up to (best - CONTINUE_BEHIND).
+const CONTINUE_BEHIND := 30
 
 const COLOR_BALL := Color(0.9, 0.08, 0.08)
 const COLOR_BALL_SEAM := Color(0.6, 0.02, 0.02)
@@ -26,6 +28,10 @@ const COLOR_SQUARE := Color.BLACK
 const EXPLOSION_PIECES := 36
 const EXPLOSION_TIME := 0.8  # seconds the fragments live
 const GAME_OVER_DELAY := 0.9  # seconds from crash to the game-over panel
+
+## Score the next run starts from (set by the menu's Continue picker; New Game sets 0).
+## "Play Again" restarts from the same score.
+static var start_score := 0
 
 # Layout (recomputed when the screen size changes)
 var _view := Vector2.ZERO
@@ -57,7 +63,7 @@ var _debug_overlay := false
 
 
 func _ready() -> void:
-	_best = _load_best()
+	_best = load_best()
 	_debug_overlay = _load_setting("debug_overlay", false)
 	$HUD/GameOver/VBox/Retry.pressed.connect(_restart)
 	$HUD/GameOver/VBox/Menu.pressed.connect(_to_menu)
@@ -78,12 +84,12 @@ func _layout() -> void:
 func _restart() -> void:
 	_lane = 1
 	_ball_x = _lane_center(_lane)
-	_cross_ms = START_CROSS_MS
-	_score = 0
+	_score = start_score
+	_cross_ms = cross_ms_for_score(_score)
 	_alive = true
 	_pieces.clear()
 	_rows.clear()
-	_score_label.text = "0"
+	_score_label.text = str(_score)
 	_game_over.visible = false
 	_spawn_row()
 
@@ -146,6 +152,21 @@ static func _next_cross_ms(ms: int) -> int:
 		if ms > step[0]:
 			return maxi(ms - step[1], step[0])
 	return MIN_CROSS_MS
+
+
+## Crossing time after `score` points, as if they had all been scored from the start.
+static func cross_ms_for_score(score: int) -> int:
+	var ms := START_CROSS_MS
+	for i in score:
+		if ms == MIN_CROSS_MS:
+			break
+		ms = _next_cross_ms(ms)
+	return ms
+
+
+## Highest score Continue can start from (0 = Continue unavailable).
+static func max_continue_score(best: int) -> int:
+	return maxi(best - CONTINUE_BEHIND, 0)
 
 
 func _hits_obstacle() -> bool:
@@ -321,7 +342,7 @@ func _draw_ball(c: Vector2) -> void:
 # --- Save --------------------------------------------------------------------
 
 
-func _load_best() -> int:
+static func load_best() -> int:
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) == OK:
 		return int(cfg.get_value("score", "best", 0))
