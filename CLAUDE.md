@@ -19,6 +19,7 @@ explode into fragments, then the game-over panel shows. Speed is score-based: a 
 - `export_presets.cfg` – Android debug export (arm64 only, no Gradle build)
 - `tools/run-on-phone.sh` – export debug APK, `adb install`, launch
 - `tools/phone-logs.sh` – follow `godot` logcat output
+- `tools/render-frames.sh` – render frames to PNG on an invisible Xvfb display (visual checks)
 - `tools/phone-env.sh` – sourced helper: toolchain env + `pick_phone` (USB preferred, else Wi-Fi via mDNS; sets `ANDROID_SERIAL`)
 
 ## Commands
@@ -28,6 +29,14 @@ explode into fragments, then the game-over panel shows. Speed is score-based: a 
 - Check scripts parse: `godot --headless --path . --import --quit` (look for errors)
 - Phone check: `adb devices` (phone may be listed twice: USB serial + `adb-...._adb-tls-connect._tcp` Wi-Fi; always set `ANDROID_SERIAL` or use `pick_phone`)
 - Logs: `tools/phone-logs.sh`
+
+## Testing without disturbing the user
+- NEVER start a visible Godot window (no plain `godot --path .`, no `--write-movie` on the real display):
+  the user sees it pop up on their desktop.
+- Logic tests: `godot --headless --path . --script <test.gd>` (a `SceneTree` script).
+  Headless viewport is landscape (~1920 wide): use `game._view` / `game._lane_w` for positions.
+- Visual checks: `tools/render-frames.sh OUT_DIR FRAMES <scene or --script bot.gd>` then read the PNGs.
+- Don't inject `adb shell input` taps without checking the game is in focus first; the user may be using the phone.
 
 ## Toolchain (user-local, not system)
 - JDK 17 at `~/.local/jdk/17` (system Java is 25 — too new for Android tooling; do not use it)
