@@ -116,3 +116,11 @@ func test_nocheats_clears_new_cheats() -> void:
 	check_eq(settings.active_cheats(), "Speedhack, Invincibility3", "active list")
 	settings.apply_cheat("nocheats")
 	check(not settings.slow_motion and not settings.shields, "off")
+
+
+func test_menu_title_is_red() -> void:
+	var menu: Control = MENU_SCENE.instantiate()
+	tree.root.add_child(menu)
+	var title: Label = menu.get_node("VBox/Title")
+	check_eq(title.get_theme_color("font_color"), settings.DEFAULT_BALL, "red title")
+	menu.free()

@@ -6,6 +6,7 @@ extends Control
 const GAME_SCENE := "res://scenes/game.tscn"
 const SETTINGS_SCENE := "res://scenes/settings.tscn"
 const Game := preload("res://scripts/game.gd")
+const TITLE_COLOR := Settings.DEFAULT_BALL  # "RED BALL" is always red
 const SECRET_TAPS := 7
 const TAP_GAP_MS := 1500  # a longer pause between title taps starts the count over
 
@@ -42,6 +43,7 @@ func _ready() -> void:
 	$VBox/NewGame.grab_focus()
 	$Build.text = build_label()
 	Settings.apply_text_color(self)
+	$VBox/Title.add_theme_color_override("font_color", TITLE_COLOR)
 	Music.play_menu()
 
 
