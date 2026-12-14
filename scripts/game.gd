@@ -174,7 +174,7 @@ func _update_rows(delta: float) -> void:
 	for i in steps:
 		for row in _rows:
 			row.y += move / steps
-		if _hits_obstacle():
+		if not Settings.ghost and _hits_obstacle():
 			_die()
 			return
 
@@ -246,7 +246,7 @@ func _die() -> void:
 		Input.vibrate_handheld(250)
 	$Boom.play()
 	_explode()
-	if Settings.submit_score(_score):
+	if not Settings.ghost and Settings.submit_score(_score):
 		_best = _score
 	$HUD/GameOver/VBox/ScoreLabel.text = "Score: %d" % _score
 	$HUD/GameOver/VBox/BestLabel.text = "Best: %d" % _best

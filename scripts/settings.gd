@@ -1,6 +1,6 @@
 extends Node
 ## Autoload "Settings": everything stored in save.cfg (best score, colors, vibration,
-## music choices, debug overlay). Colors only apply once unlocked by the best score.
+## music choices, debug overlay, cheats). Colors only apply once unlocked by the best score.
 
 signal changed
 
@@ -26,6 +26,10 @@ var save_path := DEFAULT_PATH
 var best := 0
 var vibration := true
 var debug_overlay := false
+# Cheats: the menu button appears once found (7 taps on the title).
+var cheats_found := false
+var ghost := false  # ball passes through cubes; such runs don't count for best
+var unlock_all := false  # every color choice unlocked regardless of best
 # Chosen colors, kept even while locked (applied by color()).
 var _colors := {}
 # slot -> {"name": shown name, "file": copy inside user://music}
@@ -42,6 +46,9 @@ func load_save() -> void:
 	best = int(cfg.get_value("score", "best", 0))
 	vibration = bool(cfg.get_value("settings", "vibration", true))
 	debug_overlay = bool(cfg.get_value("settings", "debug_overlay", false))
+	cheats_found = bool(cfg.get_value("cheats", "found", false))
+	ghost = bool(cfg.get_value("cheats", "ghost", false))
+	unlock_all = bool(cfg.get_value("cheats", "unlock_all", false))
 	_colors.clear()
 	for key in COLOR_KEYS:
 		_colors[key] = cfg.get_value("colors", key, COLOR_KEYS[key])
@@ -59,6 +66,9 @@ func save() -> void:
 	cfg.set_value("score", "best", best)
 	cfg.set_value("settings", "vibration", vibration)
 	cfg.set_value("settings", "debug_overlay", debug_overlay)
+	cfg.set_value("cheats", "found", cheats_found)
+	cfg.set_value("cheats", "ghost", ghost)
+	cfg.set_value("cheats", "unlock_all", unlock_all)
 	for key in _colors:
 		cfg.set_value("colors", key, _colors[key])
 	for slot in MUSIC_SLOTS:
@@ -78,11 +88,51 @@ func submit_score(score: int) -> bool:
 	return true
 
 
+# --- Cheats ------------------------------------------------------------------
+
+
+## Applies a typed cheat code (case and spaces ignored); returns the message to show.
+##   GHOST      toggle: pass through cubes (best score isn't saved meanwhile)
+##   RAINBOW    toggle: unlock every color choice
+##   BEST <n>   set the best score (so Continue reaches n - 30)
+##   NOCHEATS   turn every cheat off
+func apply_cheat(code: String) -> String:
+	var c := code.strip_edges().to_upper().replace(" ", "")
+	if c == "GHOST":
+		ghost = not ghost
+		save()
+		return "Ghost mode %s" % ("ON" if ghost else "OFF")
+	if c == "RAINBOW":
+		unlock_all = not unlock_all
+		save()
+		return "All colors %s" % ("unlocked" if unlock_all else "locked again")
+	if c.begins_with("BEST") and c.substr(4).is_valid_int():
+		best = clampi(int(c.substr(4)), 0, 100000)
+		save()
+		return "Best score set to %d" % best
+	if c == "NOCHEATS":
+		ghost = false
+		unlock_all = false
+		save()
+		return "Cheats off"
+	return "Unknown code"
+
+
+## Short list of the cheats that are on, "" if none.
+func active_cheats() -> String:
+	var on: Array[String] = []
+	if ghost:
+		on.append("Ghost")
+	if unlock_all:
+		on.append("Rainbow")
+	return ", ".join(on)
+
+
 # --- Colors ------------------------------------------------------------------
 
 
 func is_unlocked(key: String) -> bool:
-	return best >= UNLOCKS[key]
+	return unlock_all or best >= UNLOCKS[key]
 
 
 ## The color in use: the chosen one if unlocked, else the default.

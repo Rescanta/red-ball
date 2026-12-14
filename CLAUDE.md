@@ -21,6 +21,9 @@ Settings: ball / square / background color from a 15x20 palette (unlocked at bes
 the snow takes the background color), vibration on/off, menu + game music picked from the phone
 (copied into `user://music/`, so it survives as long as the app is installed; game music restarts
 every run), debug overlay. All stored in `user://save.cfg` by the `Settings` autoload.
+Secret: tapping the "RED BALL" title 7 times (<=1.5 s apart) reveals a "Cheat codes" button above
+Settings (remembered). Codes (case/spaces ignored): GHOST (toggle: pass through cubes, best not saved),
+RAINBOW (toggle: all colors unlocked), BEST <n> (set best), NOCHEATS (all off). Logic in `Settings.apply_cheat`.
 Font: Baloo 2 Bold (OFL, chosen to resemble Battleheart Legacy's rounded UI font).
 Menu shows a build stamp (commit, `+` if uncommitted, build time) bottom-right.
 
@@ -35,7 +38,7 @@ Menu shows a build stamp (commit, `+` if uncommitted, build time) bottom-right.
 ## Layout
 - `project.godot` – engine config (Mobile renderer, portrait 1080x1920, white clear color, touch input;
   `rendering_method.emulator="gl_compatibility"` because Vulkan can't present in the emulator)
-- `scenes/menu.tscn` + `scripts/menu.gd` – main menu (New Game, Continue + start-score picker, Settings, Exit, build stamp)
+- `scenes/menu.tscn` + `scripts/menu.gd` – main menu (New Game, Continue + start-score picker, secret Cheat codes, Settings, Exit, build stamp)
 - `scenes/game.tscn` + `scripts/game.gd` – gameplay (drawn with `_draw`: track, shadows, jelly cubes, ball, sun), HUD, game-over overlay
 - `scenes/settings.tscn` + `scripts/settings_menu.gd` – Settings screen; `scripts/palette_grid.gd` – the color grid
 - `scripts/settings.gd` (autoload `Settings`) – save.cfg, colors/unlocks, music files; `scripts/music.gd` (autoload `Music`)
