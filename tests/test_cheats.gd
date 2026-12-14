@@ -71,6 +71,7 @@ func test_menu_code_entry_updates_continue() -> void:
 	menu.enter_code("best 50")
 	check_eq(menu.get_node("CheatPanel/VBox/Message").text, "Best score set to 50", "message")
 	check(not menu.get_node("VBox/Continue").disabled, "continue on now")
+	check_eq(menu.get_node("VBox/Best").text, "Best: 50", "menu shows best")
 	check_eq(menu._max_start, 20, "continue range")
 	menu.close_cheats()
 	check(not menu.get_node("CheatPanel").visible, "panel closes")

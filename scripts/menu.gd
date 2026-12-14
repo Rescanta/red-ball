@@ -137,6 +137,7 @@ func _show_active_cheats() -> void:
 func _refresh_continue() -> void:
 	_max_start = Game.max_continue_score(Settings.best)
 	$VBox/Continue.disabled = _max_start == 0
+	$VBox/Best.text = "Best: %d" % Settings.best
 	_slider.max_value = _max_start
 	$Picker/VBox/Range.text = "0 – %d" % _max_start
 
