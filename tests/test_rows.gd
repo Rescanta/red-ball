@@ -10,6 +10,19 @@ func test_rows_have_two_squares_and_one_free_lane() -> void:
 		check(lanes.all(func(l: int) -> bool: return l >= 0 and l < 3), "lanes in range")
 
 
+func test_rows_never_repeat_lanes_back_to_back() -> void:
+	var free_seen := {}
+	for i in 300:
+		var prev: Array = game._rows.back().lanes.duplicate()
+		game._spawn_row()
+		var lanes: Array = game._rows.back().lanes
+		lanes.sort()
+		prev.sort()
+		check(lanes != prev, "row %d repeats the previous lanes" % i)
+		free_seen[game._free_lane(game._rows.back())] = true
+	check_eq(free_seen.size(), 3, "every lane still gets to be the free one")
+
+
 func test_new_row_spawns_at_top_when_row_passes_ball() -> void:
 	check_eq(game._rows.size(), 1, "one row at start")
 	while game._score == 0 and game._alive:

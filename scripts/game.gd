@@ -144,13 +144,24 @@ func _restart() -> void:
 	Music.play_game()  # the game song starts anew every run
 
 
+## The new row never repeats the previous row's lanes (its free lane moves every time).
 func _spawn_row() -> void:
 	var free_lane := randi() % LANES
+	if not _rows.is_empty():
+		var last_free: int = _free_lane(_rows.back())
+		free_lane = (last_free + 1 + randi() % (LANES - 1)) % LANES
 	var lanes: Array[int] = []
 	for i in LANES:
 		if i != free_lane:
 			lanes.append(i)
 	_rows.append({"y": -_square, "lanes": lanes, "passed": false, "seed": randf() * TAU})
+
+
+static func _free_lane(row: Dictionary) -> int:
+	for lane in LANES:
+		if not lane in row.lanes:
+			return lane
+	return -1
 
 
 func _lane_center(lane: int) -> float:

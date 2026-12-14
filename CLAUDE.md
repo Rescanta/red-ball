@@ -6,7 +6,7 @@ Public repo: https://github.com/Rescanta/red-ball
 ## Game: "Red Ball"
 Subway-Surfers-like endless runner on snow. A ball rolls up the screen in one of 3 lanes,
 leaving a track in the snow. One row of 2 wobbling 3D jelly cubes (footprint side ~= lane width,
-ball diameter == cube side) slides down, leaving one lane free. When the row passes the ball, a
+ball diameter == cube side) slides down, leaving one lane free (never the same lanes as the previous row). When the row passes the ball, a
 new row spawns at the top immediately; the passed row keeps sliding off the bottom. Hitting a cube
 makes the ball explode into fragments (synthesized boom sound, vibration if enabled), then the
 game-over panel shows. Speed is score-based: a row crosses the screen in 3000 ms, then
