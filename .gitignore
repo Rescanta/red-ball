@@ -16,3 +16,4 @@ build/
 .claude/settings.local.json
 .DS_Store
 build_info.gd
+build_info.gd.uid
