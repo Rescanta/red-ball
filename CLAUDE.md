@@ -27,7 +27,7 @@ RAINBOW (toggle: all colors unlocked), BEST <n> (set best), HIGHSCORECHEAT (best
 SPEEDHACK (toggle: half speed), INVINCIBILITY3 (toggle: first 3 cube hits per run pass through, HUD
 shows "Shields: n"), NOCHEATS (all toggles off). Logic in `Settings.apply_cheat`.
 Font: Baloo 2 Bold (OFL, chosen to resemble Battleheart Legacy's rounded UI font).
-Menu shows a build stamp (commit, `+` if uncommitted, build time) bottom-right.
+Menu shows the best score under the title and a build stamp (commit, `+` if uncommitted, build time) bottom-right.
 
 ## Workflow (user's preferences)
 1. Make the change; `tools/test.sh` must pass (add/adjust tests in `tests/` for new behavior).
